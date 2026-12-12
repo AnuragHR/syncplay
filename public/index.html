@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07070c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="SyncPlay – create a private room and listen to music together, perfectly in sync." />
+  <title>SyncPlay – Listen Together</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <div class="bg-art" id="bgArt"></div>
+    <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+    <div class="grain"></div>
+  </div>
+
+  <main id="app">
+    <!-- HOME -->
+    <section id="view-home" class="view">
+      <div class="home">
+        <div class="brand"><span class="logo"><svg viewBox="0 0 32 32"><use href="#i-logo"/></svg></span>SyncPlay</div>
+        <h1 class="hero">Listen <span class="grad">together</span>,<br/>in perfect sync.</h1>
+        <p class="lead">Start a private room, send a secure invite link, and every phone plays the same beat at the same moment.</p>
+        <form id="createForm" class="card glass" autocomplete="off">
+          <label class="field"><span>Your name</span><input id="hostName" maxlength="30" placeholder="e.g. Anurag" required /></label>
+          <label class="field"><span>Room name <em>(optional)</em></span><input id="roomName" maxlength="40" placeholder="Friday night vibes" /></label>
+          <button class="btn primary big" type="submit"><svg><use href="#i-plus"/></svg>Create private room</button>
+        </form>
+        <ul class="features">
+          <li><svg><use href="#i-lock"/></svg>Host-approved entry</li>
+          <li><svg><use href="#i-sync"/></svg>Real-time sync</li>
+          <li><svg><use href="#i-phone"/></svg>Android, iPhone &amp; desktop</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- JOIN -->
+    <section id="view-join" class="view">
+      <div class="center-card card glass">
+        <div class="avatar xl" id="joinHostAvatar"></div>
+        <p class="eyebrow">You're invited</p>
+        <h2 id="joinTitle">Join room</h2>
+        <p class="muted" id="joinSub"></p>
+        <form id="joinForm" autocomplete="off">
+          <label class="field"><span>Your name</span><input id="joinName" maxlength="30" placeholder="How friends know you" required /></label>
+          <button class="btn primary big" type="submit">Request to join</button>
+        </form>
+        <p class="tiny muted">The host will approve your request before you can enter.</p>
+      </div>
+    </section>
+
+    <!-- WAITING -->
+    <section id="view-wait" class="view">
+      <div class="center-card card glass">
+        <div class="pulse"><span></span><span></span><span></span><div class="avatar xl" id="waitAvatar"></div></div>
+        <h2>Waiting for approval</h2>
+        <p class="muted" id="waitText">Asking the host to let you in…</p>
+        <button class="btn ghost" id="cancelJoin">Cancel request</button>
+      </div>
+    </section>
+
+    <!-- MESSAGE -->
+    <section id="view-msg" class="view">
+      <div class="center-card card glass">
+        <div class="msg-icon" id="msgIcon"><svg><use href="#i-info"/></svg></div>
+        <h2 id="msgTitle">Something went wrong</h2>
+        <p class="muted" id="msgText"></p>
+        <a class="btn primary" href="/">Start your own room</a>
+      </div>
+    </section>
+
+    <!-- ROOM -->
+    <section id="view-room" class="view">
+      <header class="topbar">
+        <button class="icon-btn" id="leaveBtn" title="Leave room" aria-label="Leave room"><svg><use href="#i-exit"/></svg></button>
+        <div class="room-title">
+          <h1 id="roomName2">Room</h1>
+          <p><span class="live-dot"></span><span id="onlineCount">1 listening</span><span class="conn" id="connState"></span></p>
+        </div>
+        <button class="btn pill host-only" id="inviteBtn"><svg><use href="#i-link"/></svg><span>Invite</span></button>
+        <span class="role-chip member-only">Listener</span>
+      </header>
+
+      <div class="room-grid">
+        <div class="player-col">
+          <div class="art-wrap" id="artWrap">
+            <div class="art-glow" id="artGlow"></div>
+            <div class="art">
+              <div id="ytHolder"><div id="yt"></div></div>
+              <div class="art-empty" id="artEmpty">
+                <div class="vinyl"><div class="label"></div></div>
+                <p class="host-only">Paste a YouTube link in the queue to start the music</p>
+                <p class="member-only">Waiting for the host to pick a song…</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="meta">
+            <div class="eq" id="eq"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="meta-text">
+              <h2 id="trackTitle">Nothing playing</h2>
+              <p id="trackArtist">—</p>
+            </div>
+          </div>
+
+          <div class="progress">
+            <input type="range" id="seek" min="0" max="100" step="0.1" value="0" aria-label="Seek" />
+            <div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+          </div>
+
+          <div class="controls">
+            <button class="ctl" id="prevBtn" aria-label="Previous"><svg><use href="#i-prev"/></svg></button>
+            <button class="ctl play" id="playBtn" aria-label="Play"><svg id="playIcon"><use href="#i-play"/></svg></button>
+            <button class="ctl" id="nextBtn" aria-label="Next"><svg><use href="#i-next"/></svg></button>
+          </div>
+
+          <div class="sub-controls">
+            <button class="icon-btn small" id="muteBtn" aria-label="Mute"><svg id="volIcon"><use href="#i-vol"/></svg></button>
+            <input type="range" id="volume" min="0" max="100" value="100" aria-label="Volume on this device" />
+            <span class="lock-note member-only"><svg><use href="#i-lock"/></svg>Host controls playback</span>
+          </div>
+        </div>
+
+        <aside class="side-col card glass">
+          <nav class="tabs" role="tablist">
+            <button class="tab active" data-tab="queue">Queue <b id="queueCount">0</b></button>
+            <button class="tab" data-tab="people">People <b id="peopleCount">1</b></button>
+            <button class="tab host-only" data-tab="requests">Requests <b class="badge" id="reqCount">0</b></button>
+          </nav>
+
+          <div class="panel active" id="panel-queue">
+            <form id="addForm" class="add-form host-only" autocomplete="off">
+              <input id="addInput" placeholder="Paste a YouTube or YouTube Music link" />
+              <button class="btn primary" type="submit" aria-label="Add"><svg><use href="#i-plus"/></svg></button>
+            </form>
+            <ul class="list" id="queueList"></ul>
+          </div>
+          <div class="panel" id="panel-people"><ul class="list" id="peopleList"></ul></div>
+          <div class="panel" id="panel-requests"><ul class="list" id="reqList"></ul></div>
+        </aside>
+      </div>
+
+      <div class="overlay" id="unlock">
+        <div class="unlock-card">
+          <div class="unlock-ring"><svg><use href="#i-headphones"/></svg></div>
+          <h2 id="unlockTitle">You're in!</h2>
+          <p class="muted" id="unlockText">Tap below so your phone can play the music in sync.</p>
+          <button class="btn primary big" id="unlockBtn" disabled>Loading player…</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Invite modal -->
+  <div class="modal" id="inviteModal" aria-hidden="true">
+    <div class="modal-card card glass">
+      <button class="icon-btn small close" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button>
+      <h2>Invite friends</h2>
+      <p class="muted">Anyone with this link can <b>ask</b> to join. You approve each request.</p>
+      <div class="link-box"><input id="inviteLink" readonly /><button class="btn primary" id="copyLink">Copy</button></div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="shareLink"><svg><use href="#i-share"/></svg>Share</button>
+        <button class="btn ghost" id="rotateLink"><svg><use href="#i-sync"/></svg>New link</button>
+      </div>
+      <p class="tiny muted">"New link" disables the old invite. Members already inside stay connected.</p>
+      <hr/>
+      <button class="btn danger-ghost" id="closeRoomBtn">Close room for everyone</button>
+    </div>
+  </div>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <!-- Icons -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 32 32"><path fill="currentColor" d="M5 13a2 2 0 0 1 4 0v6a2 2 0 1 1-4 0zm6-5a2 2 0 0 1 4 0v16a2 2 0 1 1-4 0zm6 3a2 2 0 0 1 4 0v10a2 2 0 1 1-4 0zm6 3a2 2 0 0 1 4 0v4a2 2 0 1 1-4 0z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.1-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect fill="currentColor" x="6" y="4.5" width="4.2" height="15" rx="1.3"/><rect fill="currentColor" x="13.8" y="4.5" width="4.2" height="15" rx="1.3"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path fill="currentColor" d="M6 5a1 1 0 0 1 1 1v4.6l10.5-6.4A1 1 0 0 1 19 5v14a1 1 0 0 1-1.5.86L7 13.4V18a1 1 0 1 1-2 0V6a1 1 0 0 1 1-1z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path fill="currentColor" d="M18 5a1 1 0 0 0-1 1v4.6L6.5 4.14A1 1 0 0 0 5 5v14a1 1 0 0 0 1.5.86L17 13.4V18a1 1 0 1 0 2 0V6a1 1 0 0 0-1-1z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none" d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none" d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></g></symbol>
+    <symbol id="i-sync" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/></g></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path stroke-linecap="round" d="M10.5 18.5h3"/></g></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></g></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></g></symbol>
+    <symbol id="i-exit" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h3.5A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5H14"/><path d="M10 16l-4-4 4-4M6 12h10"/></g></symbol>
+    <symbol id="i-vol" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M4 9.5h3l5-4v13l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></g></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M4 9.5h3l5-4v13l-5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></g></symbol>
+    <symbol id="i-headphones" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></g></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M6 14l6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M6 10l6 6 6-6"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path fill="currentColor" d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 10H5z"/></symbol>
+  </svg>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
